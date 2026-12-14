@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>韓国語 単語クイズ</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="単語クイズ">
+<meta name="theme-color" content="#d7192b">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--ink:#1d1a19;--sub:#6d6460;--line:#e6dedb;--red:#d7192b;--redsoft:#fdecec;--ok:#11865a;--oksoft:#e6f6ee;--card:#fff;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#16110f;--ink:#f3eeec;--sub:#b3a9a4;--line:#3a302c;--red:#ff5a5f;--redsoft:#3a1c1d;--ok:#4fd19a;--oksoft:#14301f;--card:#211a17}}
+*{box-sizing:border-box}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",-apple-system,system-ui,sans-serif;overflow-x:hidden;-webkit-text-size-adjust:100%}
+button{-webkit-tap-highlight-color:transparent}
+.wrap{max-width:560px;margin:0 auto;padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(48px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.kr{font-family:"Noto Sans KR",-apple-system,sans-serif}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+h1{font-size:20px;margin:0;line-height:1.2}
+.count{color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:18px}
+.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .25s}
+.card{border:2px solid var(--red);border-radius:14px;overflow:hidden;background:var(--card)}
+.card .band{background:var(--red);color:#fff;font-size:13px;font-weight:700;padding:6px 14px;display:flex;justify-content:space-between}
+.word{font-size:clamp(40px,12vw,60px);font-weight:700;text-align:center;padding:28px 12px 30px;line-height:1.15;word-break:break-word;overflow-wrap:anywhere}
+.hint{font-size:13px;color:var(--sub);text-align:center;margin:-22px 0 18px}
+.opts{display:grid;gap:10px;margin-top:16px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;width:100%;min-height:56px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:17px;cursor:pointer}
+.opt b{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--redsoft);color:var(--red);font-size:14px}
+.opt:disabled{cursor:default;color:var(--ink);opacity:1}
+.opt.ok{border-color:var(--ok);background:var(--oksoft)}
+.opt.ok b{background:var(--ok);color:#fff}
+.opt.ng{border-color:var(--red);background:var(--redsoft)}
+.opt.ng b{background:var(--red);color:#fff}
+.opt.dim{opacity:.5}
+.row{display:flex;gap:10px;margin-top:14px}
+.btn{flex:1;min-height:50px;border-radius:12px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;border:1.5px solid var(--red);background:var(--card);color:var(--red)}
+.btn.main{background:var(--red);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.fb{min-height:28px;margin-top:14px;font-weight:700;text-align:center}
+.fb.ok{color:var(--ok)}.fb.ng{color:var(--red)}
+.score{text-align:center;padding:26px 12px 22px}
+.score .big{font-size:56px;font-weight:700;line-height:1;color:var(--red);font-variant-numeric:tabular-nums}
+.score p{margin:8px 0 0;color:var(--sub)}
+h2{font-size:18px;margin:26px 0 8px}
+.note{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.note li{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 2px;border-bottom:1px solid var(--line)}
+.note .k{font-size:20px;font-weight:700}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--redsoft);color:var(--red);white-space:nowrap}
+.tag.q{background:var(--line);color:var(--sub)}
+.empty{padding:16px;text-align:center;color:var(--ok);font-weight:700;border:1.5px dashed var(--ok);border-radius:12px}
+.copied{font-size:14px;color:var(--ok);text-align:center;min-height:22px;margin-top:6px}
+.top{display:flex;gap:8px;align-items:center;margin-bottom:14px}
+.top select{flex:1;min-width:0;min-height:44px;font:inherit;font-size:16px;padding:0 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.hbtn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--red);background:var(--card);color:var(--red);font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+.hbtn.on{background:var(--red);color:#fff}
+.sess{border:1.5px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden;background:var(--card)}
+.sess .head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:10px 14px;background:var(--redsoft)}
+.sess .head b{font-size:16px}
+.sess .head span{font-size:14px;color:var(--sub);text-align:right}
+.sess .note{border-top:0;padding:0 14px}
+.sess .note li:last-child{border-bottom:0}
+.sess .acts{display:flex;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.sess .acts button{flex:1;min-height:44px;border-radius:10px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;border:1.5px solid var(--red);background:var(--card);color:var(--red)}
+.prev{display:block;width:100%;text-align:left;margin:0 0 14px;padding:14px 16px;border:0;border-radius:14px;background:var(--red);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;line-height:1.4}
+.prev small{display:block;font-weight:400;font-size:14px;opacity:.9}
+.muted{color:var(--sub);font-size:14px;text-align:center;padding:12px}
+.backup{margin-top:28px;padding-top:14px;border-top:1px solid var(--line)}
+.backup textarea{width:100%;min-height:90px;font:14px/1.4 monospace;border:1.5px solid var(--line);border-radius:10px;padding:8px;background:var(--card);color:var(--ink)}
+@media(max-width:420px){.note li{grid-template-columns:minmax(0,1fr) auto}.note li .m{grid-column:1/-1;order:3}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1 id="title"></h1><span class="count" id="count"></span></header>
+  <div class="top"><select id="setSel" aria-label="範囲"></select><button class="hbtn" id="histBtn">記録を見る</button></div>
+  <div class="bar"><i id="prog"></i></div>
+
+  <button class="prev" id="prevBtn" hidden></button>
+  <section id="quiz">
+    <div class="card">
+      <div class="band"><span>韓国語</span><span>意味を選ぼう</span></div>
+      <div class="word kr" id="word"></div>
+      <div class="hint" id="hint"></div>
+    </div>
+    <div class="opts" id="opts"></div>
+    <div class="fb" id="fb"></div>
+    <div class="row">
+      <button class="btn" id="dunno">わからない</button>
+      <button class="btn main" id="next" disabled>次へ</button>
+    </div>
+  </section>
+
+  <section id="result" hidden>
+    <div class="card">
+      <div class="band"><span>結果</span><span id="rangeLbl"></span></div>
+      <div class="score"><div class="big" id="sc"></div><p id="scText"></p></div>
+    </div>
+    <h2>ノートに書く単語</h2>
+    <div id="noteBox"></div>
+    <div class="row" id="copyRow"><button class="btn main" id="copy">一覧をコピー</button></div>
+    <div class="copied" id="copied"></div>
+    <div class="row"><button class="btn" id="retry">まちがえた単語だけもう一回</button></div>
+    <div class="row"><button class="btn" id="restart">全部もう一回</button></div>
+    <p class="muted" id="saved"></p>
+  </section>
+
+  <section id="history" hidden>
+    <h2 style="margin-top:4px">まちがえた単語の記録</h2>
+    <p class="muted" style="text-align:left;padding:0 0 10px">範囲を全部解いた回の、まちがい・わからない単語が日付ごとに残ります（このスマホの中に保存）。</p>
+    <div id="histList"></div>
+    <div class="row"><button class="btn main" id="histBack">クイズにもどる</button></div>
+    <div class="backup">
+      <p class="muted" style="text-align:left;padding:0">記録のひかえ：機種変更などのときは「ひかえをコピー」して保存し、新しい方で貼りつけて「読み込む」。</p>
+      <div class="row"><button class="btn" id="bkCopy">ひかえをコピー</button><button class="btn" id="bkLoad">読み込む</button></div>
+      <textarea id="bkText" placeholder="ここにひかえを貼りつけ" hidden></textarea>
+      <div class="copied" id="bkMsg"></div>
+    </div>
+  </section>
+</div>
+
+<script src="words.js?v=20261214a"></script>
+<script src="seed.js?v=20261214a"></script>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+var ALL=[];SETS.forEach(function(s){ALL=ALL.concat(s.words)});
+function showW(x){return x.w.replace(/★/g," / ")}
+function showM(x){return Array.isArray(x.m)?x.m.map(function(s,i){return "①②③④"[i]+s}).join("　"):x.m}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function pad(n){return (n<10?"0":"")+n}
+function today(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function jpDate(s){var p=s.split("-").map(Number);var w="日月火水木金土"[new Date(p[0],p[1]-1,p[2]).getDay()];return p[1]+"月"+p[2]+"日（"+w+"）"}
+function find(w){for(var i=0;i<ALL.length;i++)if(ALL[i].w===w)return ALL[i];return null}
+
+/* ---- 記録（このスマホの localStorage） ---- */
+var KEY="kq_history_v1",SEEDKEY="kq_seeded_v1";
+var hist=[];
+function load(){try{hist=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){hist=[]}}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(hist));return true}catch(e){return false}}
+function merge(list){var have={};hist.forEach(function(h){have[h.at]=1});var n=0;list.forEach(function(r){if(r&&r.date&&r.at&&!have[r.at]){hist.push(r);have[r.at]=1;n++}});hist.sort(function(a,b){return a.at-b.at});return n}
+load();
+if(!localStorage.getItem(SEEDKEY)){
+  merge(SEED.map(function(r){return {date:r.date,at:r.at,range:r.range,total:r.total,correct:r.correct,words:r.words.map(function(x){return {w:x[0],why:x[1]}})}}));
+  store();try{localStorage.setItem(SEEDKEY,"1")}catch(e){}
+}
+
+var setIdx=SETS.length-1,mode="full",order=[],idx=0,missed=[],answered=false,lastView="quiz";
+
+var sel=$("setSel");
+SETS.forEach(function(x,i){var o=document.createElement("option");o.value=i;o.textContent=x.title+"（"+x.words.length+"語）";sel.appendChild(o)});
+sel.value=setIdx;
+sel.onchange=function(){setIdx=+sel.value;startSet()};
+
+function view(v){$("quiz").hidden=v!=="quiz";$("result").hidden=v!=="result";$("history").hidden=v!=="history";$("histBtn").classList.toggle("on",v==="history");$("histBtn").textContent=v==="history"?"閉じる":"記録を見る";window.scrollTo(0,0);renderPrev()}
+function setTitle(t){$("title").textContent=t;$("rangeLbl").textContent=t}
+function startSet(){mode="full";setTitle(SETS[setIdx].title);run(SETS[setIdx].words)}
+function run(list){order=shuffle(list);idx=0;missed=[];lastView="quiz";view("quiz");show()}
+
+function show(){
+  var q=order[idx];answered=false;
+  $("count").textContent=(idx+1)+" / "+order.length;
+  $("prog").style.width=(idx/order.length*100)+"%";
+  $("word").textContent=showW(q);
+  $("hint").textContent=Array.isArray(q.m)?"同じつづりで意味が"+q.m.length+"つ":"";
+  var pool=shuffle(ALL.filter(function(x){return x.w!==q.w&&!(q.g&&x.g===q.g)&&showM(x)!==showM(q)})).slice(0,3);
+  var opts=shuffle([q].concat(pool));
+  var box=$("opts");box.innerHTML="";
+  opts.forEach(function(o,i){
+    var b=document.createElement("button");b.className="opt";
+    var n=document.createElement("b");n.textContent=i+1;
+    var s=document.createElement("span");s.textContent=showM(o);
+    b.appendChild(n);b.appendChild(s);b._w=o;b.onclick=function(){pick(b)};box.appendChild(b);
+  });
+  $("fb").textContent="";$("fb").className="fb";
+  $("next").disabled=true;$("dunno").disabled=false;
+  renderPrev();
+}
+function reveal(){Array.prototype.forEach.call($("opts").children,function(b){b.disabled=true;if(b._w===order[idx])b.classList.add("ok");else if(!b.classList.contains("ng"))b.classList.add("dim")})}
+function pick(b){
+  if(answered)return;answered=true;var q=order[idx];
+  if(b._w===q){$("fb").textContent="正解！";$("fb").className="fb ok"}
+  else{b.classList.add("ng");missed.push({w:q,why:"miss"});$("fb").textContent="ざんねん…正解は緑の答え";$("fb").className="fb ng"}
+  reveal();$("dunno").disabled=true;$("next").disabled=false;
+}
+$("dunno").onclick=function(){if(answered)return;answered=true;missed.push({w:order[idx],why:"dunno"});$("fb").textContent="正解は緑の答え。ノートに追加しました";$("fb").className="fb ng";reveal();$("dunno").disabled=true;$("next").disabled=false};
+$("next").onclick=function(){idx++;if(idx<order.length)show();else finish()};
+
+var noteText="";
+function noteList(items){
+  var ul=document.createElement("ul");ul.className="note";
+  items.forEach(function(it){
+    var li=document.createElement("li");
+    var k=document.createElement("span");k.className="k kr";k.textContent=showW(it.w);
+    var m=document.createElement("span");m.className="m";m.textContent=showM(it.w);
+    var t=document.createElement("span");t.className="tag"+(it.why==="dunno"?" q":"");t.textContent=it.why==="dunno"?"わからない":"まちがい";
+    li.appendChild(k);li.appendChild(m);li.appendChild(t);ul.appendChild(li);
+  });
+  return ul;
+}
+function toText(items){return items.map(function(it){return showW(it.w)+"　"+showM(it.w)}).join("\n")}
+function copyText(text){
+  function fallback(){try{var t=document.createElement("textarea");t.value=text;t.setAttribute("readonly","");t.style.position="fixed";t.style.top="0";t.style.opacity="0";document.body.appendChild(t);t.focus();t.select();t.setSelectionRange(0,text.length);var ok=document.execCommand("copy");t.remove();return ok}catch(e){return false}}
+  if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(text).then(function(){return true},function(){return fallback()});
+  return Promise.resolve(fallback());
+}
+
+function finish(){
+  $("prog").style.width="100%";view("result");lastView="result";
+  var ok=order.length-missed.length;
+  $("sc").textContent=ok+" / "+order.length;
+  $("scText").textContent=missed.length?"まちがい "+missed.filter(function(x){return x.why==="miss"}).length+"問・わからない "+missed.filter(function(x){return x.why==="dunno"}).length+"問":"全問正解！すばらしい";
+  var box=$("noteBox");box.innerHTML="";$("copied").textContent="";$("saved").textContent="";
+  if(mode==="full")saveRun(ok);
+  else $("saved").textContent="やり直しの回は記録に残しません";
+  if(!missed.length){box.innerHTML='<div class="empty">ノートに書く単語はありません</div>';$("copyRow").hidden=true;$("retry").hidden=true;return}
+  $("copyRow").hidden=false;$("retry").hidden=false;
+  box.appendChild(noteList(missed));
+  noteText=toText(missed);
+}
+$("copy").onclick=function(){copyText(noteText).then(function(done){$("copied").textContent=done?"コピーしました（"+missed.length+"語）":"コピーできませんでした。一覧を長押しで選択してください"})};
+$("retry").onclick=function(){mode="retry";run(missed.map(function(x){return x.w}))};
+$("restart").onclick=function(){startSet()};
+
+function saveRun(ok){
+  load();
+  hist.push({date:today(),at:Date.now(),range:SETS[setIdx].title,total:order.length,correct:ok,words:missed.map(function(x){return {w:x.w.w,why:x.why}})});
+  $("saved").textContent=store()?"記録に保存しました":"記録を保存できませんでした";
+}
+
+$("histBtn").onclick=function(){if($("history").hidden){view("history");renderHist()}else view(lastView)};
+$("histBack").onclick=function(){view(lastView)};
+
+function groupDates(){var o={};hist.forEach(function(h){(o[h.date]=o[h.date]||[]).push(h)});Object.keys(o).forEach(function(k){o[k].sort(function(a,b){return a.at-b.at})});return o}
+function dayItems(runs){var seen={},items=[];runs.forEach(function(r){(r.words||[]).forEach(function(x){if(seen[x.w])return;seen[x.w]=1;items.push({w:find(x.w)||{w:x.w,m:x.m||""},why:x.why})})});return items}
+function startReview(date,items){mode="review";setTitle(jpDate(date)+"のやり直し");run(items.map(function(x){return x.w}))}
+function renderPrev(){
+  var b=$("prevBtn");b.hidden=true;
+  if(mode!=="full"||idx>0||$("quiz").hidden)return;
+  var g=groupDates(),t=today(),dates=Object.keys(g).filter(function(d){return d<t}).sort();
+  if(!dates.length)return;
+  var d=dates[dates.length-1],items=dayItems(g[d]);
+  if(!items.length)return;
+  b.textContent="前回（"+jpDate(d)+"）のまちがい"+items.length+"語からやり直す";
+  var sm=document.createElement("small");sm.textContent="今日の範囲の前にどうぞ";b.appendChild(sm);
+  b.onclick=function(){startReview(d,items)};b.hidden=false;
+}
+function renderHist(){
+  var box=$("histList");box.innerHTML="";
+  if(!hist.length){box.innerHTML='<p class="muted">まだ記録がありません。範囲を最後まで解くとここに残ります。</p>';return}
+  var byDate=groupDates();
+  Object.keys(byDate).sort().reverse().forEach(function(date){
+    var runs=byDate[date],items=dayItems(runs);
+    var card=document.createElement("div");card.className="sess";
+    var head=document.createElement("div");head.className="head";
+    var b=document.createElement("b");b.textContent=jpDate(date);
+    var sp=document.createElement("span");sp.textContent=runs.map(function(r){return r.range+" "+r.correct+"/"+r.total}).join("・");
+    head.appendChild(b);head.appendChild(sp);card.appendChild(head);
+    var acts=document.createElement("div");acts.className="acts";
+    var r=document.createElement("button");r.textContent="この日の"+items.length+"語をやり直す";r.disabled=!items.length;
+    r.onclick=function(){startReview(date,items)};
+    var c=document.createElement("button");c.textContent="コピー";c.disabled=!items.length;
+    c.onclick=function(){copyText(toText(items)).then(function(ok){c.textContent=ok?"コピーしました":"コピーできません"})};
+    acts.appendChild(r);acts.appendChild(c);card.appendChild(acts);
+    if(items.length)card.appendChild(noteList(items));
+    else{var p=document.createElement("p");p.className="muted";p.textContent="まちがいなし";card.appendChild(p)}
+    box.appendChild(card);
+  });
+}
+
+/* ---- ひかえ（バックアップ） ---- */
+$("bkCopy").onclick=function(){load();copyText(JSON.stringify(hist)).then(function(ok){$("bkMsg").textContent=ok?"ひかえをコピーしました（メモなどに貼って保存）":"コピーできませんでした"})};
+$("bkLoad").onclick=function(){
+  var ta=$("bkText");
+  if(ta.hidden){ta.hidden=false;ta.focus();$("bkMsg").textContent="貼りつけてから、もう一度「読み込む」";return}
+  try{var list=JSON.parse(ta.value);load();var n=merge(list);store();ta.value="";ta.hidden=true;$("bkMsg").textContent=n+"回分を読み込みました";renderHist();renderPrev()}
+  catch(e){$("bkMsg").textContent="読み込めませんでした。ひかえ全体を貼りつけてください"}
+};
+
+startSet();
+})();
+</script>
+</body>
+</html>
